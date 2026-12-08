@@ -28,10 +28,13 @@
 
   function summary(report) {
     const up = report.rows.filter((r) => r.dValue > 0).length;
+    const down = report.rows.filter((r) => r.dValue < 0).length;
+    const flat = report.rows.length - up - down;
     const mine = report.rows.reduce((s, r) => s + r.dMine, 0);
     return h("div", { class: "shpt-summary" },
       h("span", { class: "shpt-up" }, `▲ ${num(up)} up`),
-      h("span", { class: "shpt-down" }, `▼ ${num(report.rows.length - up)} down`),
+      h("span", { class: "shpt-down" }, `▼ ${num(down)} down`),
+      flat > 0 && h("span", { class: "shpt-muted", title: "Game value held, but your points moved: Steam Hunters refreshed its cached points, or you unlocked achievements" }, `${num(flat)} yours only`),
       h("span", {}, "Your points: ", h("b", { class: tone(mine) }, delta(mine))));
   }
 

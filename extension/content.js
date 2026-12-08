@@ -1,8 +1,8 @@
 // Steam Hunters profile pages: a small launcher icon (top left) that opens the report card,
 // plus ▲/▼ tags on changed games in the list.
 (() => {
-  const { h, when, reportView, glyph } = globalThis.SHPT;
-  const KEYS = ["steamId", "reports", "lastCheck", "lastError", "snapshot", "unseen"];
+  const { h, when, reportView, glyph, credit } = globalThis.SHPT;
+  const KEYS = ["steamId", "reports", "lastCheck", "lastError", "snapshot", "unseen", "tagPosition"];
   const pageId = pageSteamId();
   if (!pageId) return;
 
@@ -70,6 +70,7 @@
 
   function render() {
     renderBadge();
+    document.documentElement.classList.toggle("shpt-tags-under", state.tagPosition === "under");
     if (!open) return;
 
     if (!isMine()) {
@@ -81,7 +82,8 @@
           h("button", {
             class: "shpt-btn", type: "button", ...(busy ? { disabled: "" } : {}),
             onclick: () => (!tracked || confirm("Switch accounts? History for the current account will be cleared.")) && send({ type: "setAccount", profile: pageId }),
-          }, busy ? "Working…" : tracked ? "Track this profile instead" : "This is my account")));
+          }, busy ? "Working…" : tracked ? "Track this profile instead" : "This is my account")),
+        credit());
       return;
     }
 
@@ -94,7 +96,8 @@
         ? reportView(reports, pageId)
         : h("p", { class: "shpt-muted" }, state.snapshot
           ? `Baseline of ${Object.keys(state.snapshot.games).length.toLocaleString()} games saved ${when(state.snapshot.at)}. Each day's changes appear here as they happen.`
-          : "Taking the first snapshot…")));
+          : "Taking the first snapshot…")),
+      credit());
   }
 
   let byApp = { rows: null, map: null };
@@ -121,8 +124,9 @@
       if (!appid) continue;
       row.dataset.shpt = appid;
       const r = changed.get(appid);
-      if (!r) continue;
+      if (!r?.dValue) continue; // the tag is the game's value; rows where only your points moved have none
       const up = r.dValue > 0;
+      a.parentElement.classList.add("shpt-cell"); // the icon's cell: panel.css layers the tag over or under the icon
       a.after(h("span", {
         class: `shpt-tag ${up ? "shpt-tag-up" : "shpt-tag-down"}`,
         title: `Value ${r.oldValue.toLocaleString()} → ${r.value.toLocaleString()} · yours ${r.oldMine.toLocaleString()} → ${r.mine.toLocaleString()} (${when(state.reports[0].at)})`,

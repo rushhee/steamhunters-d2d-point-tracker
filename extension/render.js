@@ -39,5 +39,9 @@
     return el;
   };
 
-  globalThis.SHPT = { h, num, delta, tone, when, dayLabel, glyph };
+  const ext = (href, text) => h("a", { href, target: "_blank", rel: "noopener" }, text);
+  const credit = () => h("footer", { class: "shpt-credit" },
+    "Made by ", ext("https://pazstudios.net", "Paz Studios"), " · ", ext("https://x.com/Paz_Studios", "@Paz_Studios on X"));
+
+  globalThis.SHPT = { h, num, delta, tone, when, dayLabel, glyph, credit };
 })();

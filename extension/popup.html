@@ -27,6 +27,13 @@
       <input id="minChange" type="number" min="1" step="1" style="flex:none;width:60px"> points
       <span>(normal day-to-day drift is a few points)</span>
     </label>
+    <label class="shpt-muted" style="display:flex;align-items:center;gap:8px;margin:0 0 10px">
+      Point tags in your game list sit
+      <select id="tagPosition" class="shpt-select" style="flex:none;margin:0">
+        <option value="top">on top of the game icon</option>
+        <option value="under">underneath the game icon</option>
+      </select>
+    </label>
     <div id="report"></div>
   </main>
   <script src="render.js"></script>

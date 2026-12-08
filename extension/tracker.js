@@ -26,6 +26,9 @@ export async function setAccount(profile) {
 }
 
 // { appid: { name, value, mine, unlocked } } for games that carry achievements.
+// `mine` is rawPoints: the cached license points Steam Hunters sums into a profile's total. `points` is a
+// fresh value that can run ahead of the cache, so totals built from it drift from the profile and then
+// jump when maintenance refreshes the cache. Older API responses only have `points`.
 async function fetchGames(steamId) {
   const res = await fetch(API(steamId));
   if (!res.ok) throw new Error(`Steam Hunters returned HTTP ${res.status}`);
@@ -35,7 +38,7 @@ async function fetchGames(steamId) {
     games[appid] = {
       name: lic.app.name || `App ${appid}`,
       value: lic.app.points ?? 0,
-      mine: lic.points ?? 0,
+      mine: lic.rawPoints ?? lic.points ?? 0,
       unlocked: lic.achievementUnlockCount ?? 0,
     };
   }
@@ -49,7 +52,8 @@ export function diff(prev, next, minChange = DEFAULT_MIN_CHANGE) {
   const rows = [];
   for (const [appid, g] of Object.entries(next)) {
     const o = prev[appid];
-    if (!o || Math.abs(g.value - o.value) < minChange) continue;
+    // Your points can move while the game's value doesn't: maintenance refreshes the cached license points.
+    if (!o || (Math.abs(g.value - o.value) < minChange && g.mine === o.mine)) continue;
     rows.push({
       appid,
       name: g.name,
@@ -64,6 +68,11 @@ export function diff(prev, next, minChange = DEFAULT_MIN_CHANGE) {
   }
   return rows.sort((a, b) => b.dValue - a.dValue);
 }
+
+// Snapshots from before 0.5.0 hold fresh `points` as `mine`. Take today's `mine` for them so the switch to
+// rawPoints isn't reported as a change; game values are kept.
+const rebaseMine = (old, games) =>
+  Object.fromEntries(Object.entries(old).map(([id, g]) => [id, games[id] ? { ...g, mine: games[id].mine } : g]));
 
 const localDate = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -81,8 +90,10 @@ export async function check() {
 
   const now = new Date().toISOString();
   const today = localDate();
-  const base = dayBase?.date === today ? dayBase : { date: today, at: snapshot?.at ?? now, games: snapshot?.games ?? games };
-  await chrome.storage.local.set({ snapshot: { at: now, games }, dayBase: base, lastCheck: now, lastError: null });
+  let base = dayBase?.date === today ? dayBase
+    : { date: today, at: snapshot?.at ?? now, games: snapshot?.games ?? games, raw: snapshot ? !!snapshot.raw : true };
+  if (!base.raw) base = { ...base, games: rebaseMine(base.games, games), raw: true };
+  await chrome.storage.local.set({ snapshot: { at: now, games, raw: true }, dayBase: base, lastCheck: now, lastError: null });
   if (!snapshot) return { baseline: true, gameCount, report: null, changed: false };
 
   const rows = diff(base.games, games, minChange ?? DEFAULT_MIN_CHANGE);
@@ -90,7 +101,8 @@ export async function check() {
   const earlier = reports.find((r) => r.date === today);
   const others = reports.filter((r) => r.date !== today);
   const report = rows.length ? { date: today, at: now, since: base.at, rows } : null;
-  const changed = !!report && rows.length !== earlier?.rows.length;
+  const signature = (rs) => rs?.map((r) => `${r.appid}:${r.dValue}:${r.dMine}`).join() ?? "";
+  const changed = !!report && signature(rows) !== signature(earlier?.rows);
   await chrome.storage.local.set({
     reports: (report ? [report, ...others] : others).slice(0, MAX_REPORTS),
     ...(changed && { unseen: true }),

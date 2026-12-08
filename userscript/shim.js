@@ -1,7 +1,7 @@
 // Stands in for the chrome.* APIs the extension uses, so its sources run unchanged as a userscript.
 // build.mjs inlines this into dist/; ICON is defined there. Storage -> GM_getValue/GM_setValue,
 // messaging -> direct calls, alarms -> timers while a Steam Hunters tab is open, popup -> menu commands.
-const STORED = ["steamId", "reports", "lastCheck", "lastError", "snapshot", "dayBase", "unseen", "minChange"];
+const STORED = ["steamId", "reports", "lastCheck", "lastError", "snapshot", "dayBase", "unseen", "minChange", "tagPosition"];
 
 const storageListeners = [];
 const emit = (changes) => setTimeout(() => storageListeners.forEach((fn) => fn(changes, "local")));
@@ -89,6 +89,11 @@ GM_registerMenuCommand("Check now", async () => {
 GM_registerMenuCommand("Ignore changes smaller than…", () => {
   const input = prompt("Ignore daily changes smaller than how many points? Normal day-to-day drift is a few points.", GM_getValue("minChange") ?? 5);
   if (input != null) storage.local.set({ minChange: Math.max(1, Math.round(+input) || 5) });
+});
+GM_registerMenuCommand("Point tags: on top of / underneath the icon", () => {
+  const next = GM_getValue("tagPosition") === "under" ? "top" : "under";
+  storage.local.set({ tagPosition: next });
+  alert(`Point tags now sit ${next === "under" ? "underneath" : "on top of"} the game icon.`);
 });
 GM_registerMenuCommand("Open my profile", () => {
   const id = GM_getValue("steamId");

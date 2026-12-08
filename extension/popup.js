@@ -1,13 +1,14 @@
-const { h, when, reportView } = globalThis.SHPT;
+const { h, when, reportView, credit } = globalThis.SHPT;
 const $ = (id) => document.getElementById(id);
 let busy = false;
 
 async function render() {
-  const s = await chrome.storage.local.get(["steamId", "reports", "lastCheck", "lastError", "unseen", "minChange"]);
+  const s = await chrome.storage.local.get(["steamId", "reports", "lastCheck", "lastError", "unseen", "minChange", "tagPosition"]);
   // The snapshot is every game in the library (MBs for big ones); only the empty state needs it.
   if (!s.reports?.length) Object.assign(s, await chrome.storage.local.get("snapshot"));
   if (s.steamId && document.activeElement !== $("profile")) $("profile").value = s.steamId;
   if (document.activeElement !== $("minChange")) $("minChange").value = s.minChange ?? 5;
+  $("tagPosition").value = s.tagPosition ?? "top";
   $("check").disabled = busy || !s.steamId;
   $("check").textContent = busy ? "Working…" : "Check now";
   $("status").className = s.lastError ? "shpt-down" : "shpt-muted";
@@ -43,5 +44,7 @@ $("minChange").addEventListener("change", (e) => {
   const n = Math.max(1, Math.round(+e.target.value) || 5);
   chrome.storage.local.set({ minChange: n });
 });
+$("tagPosition").addEventListener("change", (e) => chrome.storage.local.set({ tagPosition: e.target.value }));
+document.querySelector("main").append(credit());
 chrome.storage.onChanged.addListener(render);
 render();
