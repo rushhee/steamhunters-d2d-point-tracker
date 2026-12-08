@@ -2,7 +2,7 @@
 // plus ▲/▼ tags on changed games in the list.
 (() => {
   const { h, when, reportView, glyph } = globalThis.SHPT;
-  const KEYS = ["steamId", "reports", "lastCheck", "lastError", "snapshot", "unseen"];
+  const KEYS = ["steamId", "reports", "lastCheck", "lastError", "snapshot", "unseen", "tagPosition"];
   const pageId = pageSteamId();
   if (!pageId) return;
 
@@ -70,6 +70,7 @@
 
   function render() {
     renderBadge();
+    document.documentElement.classList.toggle("shpt-tags-under", state.tagPosition === "under");
     if (!open) return;
 
     if (!isMine()) {
@@ -121,8 +122,9 @@
       if (!appid) continue;
       row.dataset.shpt = appid;
       const r = changed.get(appid);
-      if (!r) continue;
+      if (!r?.dValue) continue; // the tag is the game's value; rows where only your points moved have none
       const up = r.dValue > 0;
+      a.parentElement.classList.add("shpt-cell"); // the icon's cell: panel.css layers the tag over or under the icon
       a.after(h("span", {
         class: `shpt-tag ${up ? "shpt-tag-up" : "shpt-tag-down"}`,
         title: `Value ${r.oldValue.toLocaleString()} → ${r.value.toLocaleString()} · yours ${r.oldMine.toLocaleString()} → ${r.mine.toLocaleString()} (${when(state.reports[0].at)})`,

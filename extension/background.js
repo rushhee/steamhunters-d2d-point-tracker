@@ -46,12 +46,13 @@ chrome.storage.onChanged.addListener((changes) => {
 
 function notify({ rows }) {
   const up = rows.filter((r) => r.dValue > 0).length;
+  const down = rows.filter((r) => r.dValue < 0).length;
   const mine = rows.reduce((s, r) => s + r.dMine, 0);
   chrome.notifications.create({
     type: "basic",
     iconUrl: "icons/icon128.png",
     title: "SteamHunters D2D Point Tracker",
-    message: `${up} up, ${rows.length - up} down. Your points: ${mine >= 0 ? "+" : ""}${mine.toLocaleString()}`,
+    message: `${up} up, ${down} down. Your points: ${mine >= 0 ? "+" : ""}${mine.toLocaleString()}`,
   });
 }
 

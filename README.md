@@ -6,6 +6,7 @@ A Chrome and Firefox extension (also available as a userscript) that shows which
 - Built for big libraries: search, ▲ Up / ▼ Down filters, **Mine only** (games where your own points changed), sortable columns, and a list that stays quick with tens of thousands of games.
 - Tags changed games with ▲/▼ right in the game list on your Steam Hunters profile.
 - Ignores small day-to-day drift (under 5 points by default, adjustable).
+- Point tags sit on top of each game's icon by default, or underneath it if you prefer (set in the popup, or the userscript menu).
 - No login or API key. It reads Steam Hunters' public data for your profile.
 
 ## Screenshots
@@ -37,7 +38,7 @@ Temporary add-ons are removed when Firefox restarts, so you'll need to load it a
 2. Open [steamhunters-d2d-point-tracker.user.js](https://github.com/rushhee/steamhunters-d2d-point-tracker/releases/latest/download/steamhunters-d2d-point-tracker.user.js) and click **Install** when the userscript manager asks.
 3. Open your Steam Hunters profile, click the tracker icon (top left) and choose **This is my account**.
 
-Userscripts only run while a page is open, so the 6-hourly check happens the next time you visit any Steam Hunters page once it's due. The report lives in the panel on your profile page. The userscript manager's menu has **Check now**, **Ignore changes smaller than…** and **Open my profile**, in place of the extension popup. Updates are picked up automatically from the latest release. Greasemonkey isn't supported.
+Userscripts only run while a page is open, so the 6-hourly check happens the next time you visit any Steam Hunters page once it's due. The report lives in the panel on your profile page. The userscript manager's menu has **Check now**, **Ignore changes smaller than…**, **Point tags: on top of / underneath the icon** and **Open my profile**, in place of the extension popup. Updates are picked up automatically from the latest release. Greasemonkey isn't supported.
 
 ## Clearing past days
 
@@ -90,4 +91,4 @@ python3 shtrack.py schedule 09:00
 
 ## Notes
 
-Data comes from Steam Hunters' `steam-users/<id>/licenses` API, which isn't documented and may change. Your Steam profile and game details need to be public, and your profile synced on Steam Hunters. Switching accounts clears the history for the previous one.
+Data comes from Steam Hunters' `steam-users/<id>/licenses` API, which isn't documented and may change. Your points per game use its `rawPoints`, the cached value Steam Hunters adds up into your profile total, so the tracker's changes match what your profile shows. A game can appear with no change in value when that cache refreshes and only your points move. Your Steam profile and game details need to be public, and your profile synced on Steam Hunters. Switching accounts clears the history for the previous one.

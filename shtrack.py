@@ -11,7 +11,7 @@ it writes a report listing what went up or down and by how much.
   shtrack.py schedule [HH:MM]  # run `check` daily via launchd (default 09:00)
 """
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 import json
 import re
@@ -59,7 +59,8 @@ def fetch(steam_id):
         games[appid] = {
             "name": app.get("name") or f"App {appid}",
             "value": app.get("points", 0),
-            "mine": lic.get("points", 0),
+            # rawPoints is the cached value Steam Hunters totals into the profile; points can run ahead of it.
+            "mine": lic.get("rawPoints", lic.get("points", 0)),
             "unlocked": lic.get("achievementUnlockCount", 0),
             "total": app["achievementCount"],
         }
@@ -75,7 +76,8 @@ def diff(old, new):
     rows = []
     for appid, g in new.items():
         o = old.get(appid)
-        if o and o["value"] != g["value"]:
+        # Your points can move while the game's value doesn't: maintenance refreshes cached license points.
+        if o and (o["value"] != g["value"] or o["mine"] != g["mine"]):
             rows.append({
                 **g,
                 "appid": appid,
@@ -95,16 +97,17 @@ def fmt_delta(n):
 def render(rows, old_name, stamp):
     up = [r for r in rows if r["d_value"] > 0]
     down = [r for r in rows if r["d_value"] < 0]
+    mine_only = [r for r in rows if not r["d_value"]]
     my_total = sum(r["d_mine"] for r in rows)
     lines = [
         f"Steam Hunters point changes — {stamp} (vs {old_name})",
-        f"{len(up)} up, {len(down)} down. Your points on these games: {fmt_delta(my_total)}",
+        f"{len(up)} up, {len(down)} down, {len(mine_only)} yours only. Your points on these games: {fmt_delta(my_total)}",
         "",
     ]
     w = max([len(r["name"]) for r in rows] + [4])
     w = min(w, 50)
     header = f"{'Game':<{w}}  {'Value':>17}  {'Δ':>7}  {'Yours':>15}  {'Δ':>7}"
-    for title, group in (("UP", up), ("DOWN", down)):
+    for title, group in (("UP", up), ("DOWN", down), ("YOURS ONLY (game value unchanged)", mine_only)):
         if not group:
             continue
         lines += [title, header, "-" * len(header)]
