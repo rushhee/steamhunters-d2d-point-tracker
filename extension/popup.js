@@ -1,4 +1,4 @@
-const { h, when, reportView } = globalThis.SHPT;
+const { h, when, reportView, credit } = globalThis.SHPT;
 const $ = (id) => document.getElementById(id);
 let busy = false;
 
@@ -45,5 +45,6 @@ $("minChange").addEventListener("change", (e) => {
   chrome.storage.local.set({ minChange: n });
 });
 $("tagPosition").addEventListener("change", (e) => chrome.storage.local.set({ tagPosition: e.target.value }));
+document.querySelector("main").append(credit());
 chrome.storage.onChanged.addListener(render);
 render();

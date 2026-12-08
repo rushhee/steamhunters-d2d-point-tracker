@@ -1,7 +1,7 @@
 // Steam Hunters profile pages: a small launcher icon (top left) that opens the report card,
 // plus ▲/▼ tags on changed games in the list.
 (() => {
-  const { h, when, reportView, glyph } = globalThis.SHPT;
+  const { h, when, reportView, glyph, credit } = globalThis.SHPT;
   const KEYS = ["steamId", "reports", "lastCheck", "lastError", "snapshot", "unseen", "tagPosition"];
   const pageId = pageSteamId();
   if (!pageId) return;
@@ -82,7 +82,8 @@
           h("button", {
             class: "shpt-btn", type: "button", ...(busy ? { disabled: "" } : {}),
             onclick: () => (!tracked || confirm("Switch accounts? History for the current account will be cleared.")) && send({ type: "setAccount", profile: pageId }),
-          }, busy ? "Working…" : tracked ? "Track this profile instead" : "This is my account")));
+          }, busy ? "Working…" : tracked ? "Track this profile instead" : "This is my account")),
+        credit());
       return;
     }
 
@@ -95,7 +96,8 @@
         ? reportView(reports, pageId)
         : h("p", { class: "shpt-muted" }, state.snapshot
           ? `Baseline of ${Object.keys(state.snapshot.games).length.toLocaleString()} games saved ${when(state.snapshot.at)}. Each day's changes appear here as they happen.`
-          : "Taking the first snapshot…")));
+          : "Taking the first snapshot…")),
+      credit());
   }
 
   let byApp = { rows: null, map: null };

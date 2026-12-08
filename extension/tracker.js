@@ -69,7 +69,7 @@ export function diff(prev, next, minChange = DEFAULT_MIN_CHANGE) {
   return rows.sort((a, b) => b.dValue - a.dValue);
 }
 
-// Snapshots from before 0.4.4 hold fresh `points` as `mine`. Take today's `mine` for them so the switch to
+// Snapshots from before 0.5.0 hold fresh `points` as `mine`. Take today's `mine` for them so the switch to
 // rawPoints isn't reported as a change; game values are kept.
 const rebaseMine = (old, games) =>
   Object.fromEntries(Object.entries(old).map(([id, g]) => [id, games[id] ? { ...g, mine: games[id].mine } : g]));
@@ -101,7 +101,8 @@ export async function check() {
   const earlier = reports.find((r) => r.date === today);
   const others = reports.filter((r) => r.date !== today);
   const report = rows.length ? { date: today, at: now, since: base.at, rows } : null;
-  const changed = !!report && rows.length !== earlier?.rows.length;
+  const signature = (rs) => rs?.map((r) => `${r.appid}:${r.dValue}:${r.dMine}`).join() ?? "";
+  const changed = !!report && signature(rows) !== signature(earlier?.rows);
   await chrome.storage.local.set({
     reports: (report ? [report, ...others] : others).slice(0, MAX_REPORTS),
     ...(changed && { unseen: true }),

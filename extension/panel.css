@@ -48,7 +48,7 @@
 .shpt-scroll { position: relative; max-height: var(--shpt-list-h, 400px); overflow-y: auto; overscroll-behavior: contain; }
 .shpt-rows { position: relative; }
 .shpt-row {
-  display: grid; grid-template-columns: minmax(0, 1fr) 118px 58px 104px 58px; align-items: center;
+  display: grid; grid-template-columns: minmax(0, 1fr) 118px 58px 128px 58px; align-items: center;
   height: 26px; box-sizing: border-box; padding: 0 8px; border-bottom: 1px solid #1d2431;
 }
 .shpt-rows .shpt-row { position: absolute; left: 0; right: 0; }
@@ -119,6 +119,10 @@ html:not(.shpt-tags-under) .shpt-cell > .shpt-tag-down { background: #3a1a1c; bo
 .shpt-icon-btn[disabled] { opacity: 0.5; cursor: default; }
 .shpt-body { padding: 4px 14px 14px; }
 .shpt-body > p { margin: 10px 0 12px; }
+.shpt-credit { padding: 0 14px 10px; font-size: 11px; color: #6b7589; text-align: right; }
+.shpt-panel > .shpt-credit { padding: 8px 0 0; }
+.shpt-credit a { color: #8a94a6; text-decoration: none; }
+.shpt-credit a:hover { color: #f1f4f9; text-decoration: underline; }
 .shpt-error { padding: 8px 14px; background: rgba(239, 68, 68, 0.1); color: #f87171; }
 
 /* Toolbar popup header */

@@ -11,7 +11,9 @@ A Chrome and Firefox extension (also available as a userscript) that shows which
 
 ## Screenshots
 
-![Daily report open over a Steam Hunters profile, with up and down tags on the game list](docs/images/profile.png)
+![Daily report open on a Steam Hunters profile](docs/images/profile.png)
+
+![Up and down tags on the game icons in the Steam Hunters game list](docs/images/tags.png)
 
 ## Install
 
@@ -92,3 +94,7 @@ python3 shtrack.py schedule 09:00
 ## Notes
 
 Data comes from Steam Hunters' `steam-users/<id>/licenses` API, which isn't documented and may change. Your points per game use its `rawPoints`, the cached value Steam Hunters adds up into your profile total, so the tracker's changes match what your profile shows. A game can appear with no change in value when that cache refreshes and only your points move. Your Steam profile and game details need to be public, and your profile synced on Steam Hunters. Switching accounts clears the history for the previous one.
+
+---
+
+Made by [Paz Studios](https://pazstudios.net) · [@Paz_Studios on X](https://x.com/Paz_Studios)
